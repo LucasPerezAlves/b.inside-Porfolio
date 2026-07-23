@@ -1,83 +1,95 @@
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils'
+import { useEffect, useRef } from 'react'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { computeMarqueeSpeed } from '@/lib/marquee'
 
-// TODO: substituir pelos logos SVG/PNG reais dos clientes/parceiros
-// Formato esperado de logo: arquivo SVG ou PNG com fundo transparente, ~160×48px
-// Coloque os arquivos em /public/images/brands/ e substitua o campo `logo`
 const BRANDS = [
-  { name: 'Conjuntos do Brasil', logo: null }, // TODO: adicionar logo real
-  { name: 'Namook',              logo: null }, // TODO: adicionar logo real
-  { name: 'Arte Urbana SP',      logo: null }, // TODO: adicionar logo real
-  { name: 'Formalize Eventos',   logo: null }, // TODO: adicionar logo real
-  { name: 'KNN Idiomas',         logo: null }, // TODO: adicionar logo real
-  { name: 'Towers',              logo: null }, // TODO: adicionar logo real
+  'Conjuntos do Brasil',
+  'Namook',
+  'Arte Urbana SP',
+  'Formalize Eventos',
+  'KNN Idiomas',
+  'Towers',
 ] as const
 
-const EASE = [0.22, 1, 0.36, 1] as const
-
-// Título configurável — TODO: Kailany pode ajustar o texto
-const SECTION_TITLE = 'Marcas que já transformamos'
+const BASE_SPEED = 0.35
+const MAX_SPEED  = 2.4
 
 export function BrandsSection() {
-  return (
-    <section className="relative bg-background overflow-hidden">
+  const trackRef  = useRef<HTMLDivElement>(null)
+  const pausedRef = useRef(false)
+  const reducedMotion = useReducedMotion()
 
-      <div className="portfolio-container">
-        <div className="h-px divider-fade" />
-      </div>
+  useEffect(() => {
+    if (reducedMotion) return
+    const track = trackRef.current
+    if (!track) return
 
-      <div className="portfolio-container py-12 lg:py-16">
+    let raf = 0
+    let offset = 0
+    let lastScrollY = window.scrollY
+    let scrollDelta = 0
 
-        {/* Cabeçalho minimalista */}
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="text-center text-[11px] uppercase tracking-label font-medium text-muted-foreground/60 mb-8"
-        >
-          {SECTION_TITLE}
-        </motion.p>
+    const onScroll = () => {
+      const current = window.scrollY
+      scrollDelta = current - lastScrollY
+      lastScrollY = current
+    }
 
-        {/* Grid de logos / word-marks */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-          className="grid grid-cols-3 md:grid-cols-6 gap-3 md:gap-4"
-        >
-          {BRANDS.map((brand, i) => (
-            <motion.div
-              key={`${brand.name}-${i}`}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, ease: EASE, delay: i * 0.05 }}
-              className={cn(
-                'group h-14 flex items-center justify-center px-3 rounded-xl',
-                'border border-border',
-                // Efeito grayscale → colorido no hover (via opacity)
-                'opacity-40 hover:opacity-100',
-                'transition-opacity duration-300 ease-out',
-                'cursor-default select-none',
-              )}
-            >
-              {brand.logo ? (
-                // TODO: quando logos reais estiverem disponíveis, usar <img>
-                // <img src={brand.logo} alt={brand.name} className="h-6 w-auto object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300" />
-                <span className="text-[10px] font-semibold text-foreground uppercase tracking-[0.08em] text-center leading-tight">
-                  {brand.name}
-                </span>
-              ) : (
-                <span className="text-[10px] font-semibold text-foreground uppercase tracking-[0.08em] text-center leading-tight">
-                  {brand.name}
-                </span>
-              )}
-            </motion.div>
+    const tick = () => {
+      if (!pausedRef.current) {
+        const speed = computeMarqueeSpeed(scrollDelta, BASE_SPEED, MAX_SPEED)
+        offset -= speed
+        const half = track.scrollWidth / 2
+        if (half > 0 && Math.abs(offset) >= half) offset += half
+        track.style.transform = `translate3d(${offset}px, 0, 0)`
+      }
+      scrollDelta *= 0.85
+      raf = requestAnimationFrame(tick)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    raf = requestAnimationFrame(tick)
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [reducedMotion])
+
+  if (reducedMotion) {
+    return (
+      <section aria-label="Marcas atendidas" className="relative bg-background overflow-hidden border-y border-border">
+        <div className="portfolio-container py-6 lg:py-8 flex flex-wrap justify-center gap-x-10 gap-y-3">
+          {BRANDS.map(name => (
+            <span key={name} className="text-xs uppercase tracking-label text-muted-foreground/60">
+              {name}
+            </span>
           ))}
-        </motion.div>
+        </div>
+      </section>
+    )
+  }
 
+  const loopedBrands = [...BRANDS, ...BRANDS]
+
+  return (
+    <section aria-label="Marcas atendidas" className="relative bg-background overflow-hidden border-y border-border">
+      <div className="py-6 lg:py-8">
+        <div
+          ref={trackRef}
+          className="flex items-center gap-16 w-max will-change-transform"
+          onMouseEnter={() => { pausedRef.current = true }}
+          onMouseLeave={() => { pausedRef.current = false }}
+        >
+          {loopedBrands.map((name, i) => (
+            <span
+              key={`${name}-${i}`}
+              className="text-xs uppercase tracking-label text-muted-foreground/60 whitespace-nowrap"
+            >
+              {name}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   )

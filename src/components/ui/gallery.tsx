@@ -158,7 +158,7 @@ export function PhotoGallery() {
           className="mb-12 lg:mb-16"
         >
           <span className="text-[11px] uppercase tracking-label font-medium text-muted-foreground">
-            ✦ — Stories
+            03 — Histórias
           </span>
           <h2 className={cn(
             'font-serif font-light text-foreground mt-2',
@@ -194,7 +194,7 @@ export function PhotoGallery() {
           <button
             onClick={() => setGalleryOpen(true)}
             className={cn(
-              'inline-flex items-center gap-2.5 px-7 py-3 rounded-xl',
+              'inline-flex items-center gap-2.5 px-7 py-3 clip-corner',
               'bg-foreground text-background text-sm font-medium',
               'hover:opacity-90 active:scale-[0.98] transition-all duration-200',
               'shadow-[0_4px_20px_rgba(0,0,0,0.12)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.40)]',

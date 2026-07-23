@@ -18,7 +18,7 @@ export function TestimonialsSection() {
   return (
     <section
       id="depoimentos"
-      className="relative"
+      className="relative grain-overlay"
       style={{ backgroundColor: '#080808' }}
     >
 
@@ -40,13 +40,19 @@ export function TestimonialsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: EASE }}
-          className="mb-10 lg:mb-14"
+          className="mb-10 lg:mb-14 relative"
         >
-          <span className="text-[11px] uppercase tracking-label font-medium text-muted-foreground">
-            03 — Depoimentos
+          <span
+            aria-hidden
+            className="absolute -top-6 left-0 font-serif text-[6rem] leading-none text-accent/15 select-none"
+          >
+            "
+          </span>
+          <span className="relative text-[11px] uppercase tracking-label font-medium text-muted-foreground">
+            05 — Depoimentos
           </span>
           <h2 className={cn(
-            'font-serif font-light text-foreground mt-2',
+            'font-serif font-light text-foreground mt-2 relative',
             'text-display-md tracking-editorial'
           )}>
             O que dizem

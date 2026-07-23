@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, MessageCircle } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const NAV_LINKS = [
   { label: 'Sobre',    href: '#sobre'    },
@@ -172,6 +173,8 @@ export function Header() {
         {/* ── Ações à direita ── */}
         <div className="flex items-center gap-2.5">
 
+          <ThemeToggle className="hidden md:flex" />
+
           {/* CTA desktop */}
           <motion.a
             href={whatsappUrl}
@@ -258,7 +261,7 @@ export function Header() {
                 )
               })}
 
-              <div className="pt-3 mt-2 border-t border-border">
+              <div className="pt-3 mt-2 border-t border-border flex items-center justify-between gap-3">
                 <a
                   href={whatsappUrl}
                   target="_blank"
@@ -274,6 +277,8 @@ export function Header() {
                   <MessageCircle size={13} strokeWidth={2} />
                   Falar Agora
                 </a>
+
+                <ThemeToggle />
               </div>
             </nav>
           </motion.div>

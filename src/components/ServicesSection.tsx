@@ -1,7 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { LayoutGrid, TrendingUp, FileText, Lightbulb, Rocket, ArrowUpRight } from 'lucide-react'
 import { services, profile, type Service } from '@/data/portfolioData'
 import { cn } from '@/lib/utils'
+import { ensureGsapPlugins, gsap } from '@/lib/gsap'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -15,9 +18,10 @@ interface ServiceRowProps {
   service: Service
   index: number
   whatsappUrl: string
+  reducedMotion: boolean
 }
 
-function ServiceRow({ service, index, whatsappUrl }: ServiceRowProps) {
+function ServiceRow({ service, index, whatsappUrl, reducedMotion }: ServiceRowProps) {
   const IconName = service.icon as keyof typeof ICON_MAP
   const Icon = ICON_MAP[IconName] ?? LayoutGrid
 
@@ -27,7 +31,11 @@ function ServiceRow({ service, index, whatsappUrl }: ServiceRowProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.55, ease: EASE, delay: index * 0.06 }}
-      className="list-none border-b border-border last:border-b-0"
+      className={cn(
+        'list-none border-b border-border last:border-b-0 bg-background',
+        !reducedMotion && 'lg:sticky',
+      )}
+      style={!reducedMotion ? { top: 88 + index * 14 } : undefined}
     >
       <div
         className={cn(
@@ -38,15 +46,14 @@ function ServiceRow({ service, index, whatsappUrl }: ServiceRowProps) {
           service.highlight && 'bg-accent-subtle/15 hover:bg-accent-subtle/25'
         )}
       >
-        {/* Linha de acento esquerda: sempre visível no highlight, animada no hover */}
         <span
           aria-hidden
+          data-accent-line={index}
           className={cn(
-            'absolute left-0 top-3 bottom-3 w-[2px] rounded-full bg-accent',
-            'transition-all duration-500 ease-out origin-top',
+            'absolute left-0 top-3 bottom-3 w-[2px] rounded-full bg-accent origin-top',
             service.highlight
-              ? 'opacity-100 scale-y-100'
-              : 'opacity-0 scale-y-0 group-hover:opacity-100 group-hover:scale-y-100'
+              ? 'opacity-100'
+              : 'opacity-0 scale-y-0 group-hover:opacity-100 group-hover:scale-y-100 transition-all duration-500 ease-out'
           )}
         />
 
@@ -83,7 +90,7 @@ function ServiceRow({ service, index, whatsappUrl }: ServiceRowProps) {
                 {/* Badge de destaque */}
                 {service.highlight && (
                   <span className={cn(
-                    'px-2.5 py-0.5 rounded-full',
+                    'px-2.5 py-0.5 clip-corner-sm',
                     'text-[10px] font-semibold uppercase tracking-label',
                     'bg-accent text-accent-foreground'
                   )}>
@@ -162,6 +169,34 @@ function ServiceRow({ service, index, whatsappUrl }: ServiceRowProps) {
 
 export function ServicesSection() {
   const whatsappUrl = profile.socials.find(s => s.platform === 'whatsapp')?.url ?? '#'
+  const listRef = useRef<HTMLUListElement>(null)
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const list = listRef.current
+    if (!list) return
+
+    ensureGsapPlugins()
+    const ctx = gsap.context(() => {
+      const lines = list.querySelectorAll<HTMLElement>('[data-accent-line]')
+      lines.forEach(line => {
+        const row = line.closest('li')
+        if (!row) return
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: row, start: 'top 85%', end: 'top 45%', scrub: true },
+          },
+        )
+      })
+    }, list)
+
+    return () => { ctx.revert() }
+  }, [reducedMotion])
 
   return (
     <section id="servicos" className="bg-background">
@@ -182,7 +217,7 @@ export function ServicesSection() {
         >
           <div>
             <span className="text-[11px] uppercase tracking-label font-medium text-muted-foreground">
-              02 — Serviços
+              04 — Serviços
             </span>
             <h2 className={cn(
               'font-serif font-light text-foreground mt-2',
@@ -200,13 +235,14 @@ export function ServicesSection() {
         </motion.div>
 
         {/* ── Lista de serviços ── */}
-        <ul className="border-t border-border p-0 m-0">
+        <ul ref={listRef} className="border-t border-border p-0 m-0">
           {services.map((service, i) => (
             <ServiceRow
               key={service.id}
               service={service}
               index={i}
               whatsappUrl={whatsappUrl}
+              reducedMotion={reducedMotion}
             />
           ))}
         </ul>
