@@ -1,11 +1,13 @@
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Mail, MapPin } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
+import { ensureGsapPlugins, gsap } from '@/lib/gsap'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { SplitReveal } from '@/components/ui/SplitReveal'
+import { MagneticButton } from '@/components/ui/MagneticButton'
 
-// ── Variantes de animação ──────────────────────────────────────────────────
-
-// Framer Motion v12 exige tuple tipada para bezier customizado
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const stagger = {
@@ -33,12 +35,36 @@ const fadeIn = {
   },
 }
 
-// ── Component ─────────────────────────────────────────────────────────────
-
 export function HeroSection() {
   const emailSocial    = profile.socials.find(s => s.platform === 'email')
   const whatsappSocial = profile.socials.find(s => s.platform === 'whatsapp')
   const email          = emailSocial?.handle ?? 'ed.kailany@gmail.com'
+
+  const photoRef = useRef<HTMLDivElement>(null)
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const photo = photoRef.current
+    if (!photo) return
+
+    ensureGsapPlugins()
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 1024px)', () => {
+      const tween = gsap.fromTo(
+        photo,
+        { y: -24 },
+        {
+          y: 24,
+          ease: 'none',
+          scrollTrigger: { trigger: photo, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      )
+      return () => { tween.kill() }
+    })
+
+    return () => { mm.revert() }
+  }, [reducedMotion])
 
   return (
     <section
@@ -47,11 +73,8 @@ export function HeroSection() {
     >
       {/* ── Decoração de fundo ── */}
       <div aria-hidden className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
-        {/* Borrão de acento no canto superior direito */}
         <div className="absolute -top-32 -right-32 w-[50vw] h-[50vw] max-w-2xl max-h-2xl rounded-full blur-[120px] opacity-[0.12] dark:opacity-[0.06] bg-accent" />
-        {/* Borrão suave inferior esquerdo */}
         <div className="absolute -bottom-40 -left-20 w-[35vw] h-[35vw] max-w-xl max-h-xl rounded-full blur-[100px] opacity-[0.08] dark:opacity-[0.04] bg-accent" />
-        {/* Grade de pontos decorativa (apenas no modo menina) */}
         <div
           className="absolute inset-0 dark:hidden"
           style={{
@@ -73,8 +96,6 @@ export function HeroSection() {
             animate="visible"
             className="flex flex-col items-start gap-6 lg:gap-7"
           >
-
-            {/* Badge de disponibilidade */}
             <motion.div variants={fadeUp}>
               <span className={cn(
                 'inline-flex items-center gap-2',
@@ -89,7 +110,6 @@ export function HeroSection() {
               </span>
             </motion.div>
 
-            {/* Título principal */}
             <motion.h1
               variants={fadeUp}
               className={cn(
@@ -99,14 +119,15 @@ export function HeroSection() {
                 'max-w-[14ch]'
               )}
             >
-              b
-              <em className="not-italic italic text-accent">.inside</em>
+              <SplitReveal text="b" />
+              <em className="not-italic italic text-accent">
+                <SplitReveal text=".inside" delay={0.08} />
+              </em>
               <br />
               <span className="text-[0.82em] leading-[1.1]">
                 Marketing de{' '}
                 <span className="relative">
                   Conteúdo
-                  {/* Sublinhado ondulado decorativo */}
                   <svg
                     aria-hidden
                     className="absolute left-0 -bottom-1.5 w-full"
@@ -130,7 +151,6 @@ export function HeroSection() {
               </span>
             </motion.h1>
 
-            {/* Bio / tagline */}
             <motion.p
               variants={fadeUp}
               className="text-base lg:text-[1.05rem] leading-relaxed text-muted-foreground max-w-[52ch]"
@@ -138,7 +158,6 @@ export function HeroSection() {
               {profile.tagline}
             </motion.p>
 
-            {/* Localização sutil */}
             <motion.div
               variants={fadeUp}
               className="flex items-center gap-1.5 text-xs text-muted-foreground -mt-2"
@@ -147,35 +166,32 @@ export function HeroSection() {
               {profile.location}
             </motion.div>
 
-            {/* ── CTAs ── */}
             <motion.div
               variants={fadeUp}
               className="flex flex-wrap items-center gap-3 pt-1"
             >
-              {/* CTA primário */}
-              <motion.a
-                href={whatsappSocial?.url ?? '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className={cn(
-                  'inline-flex items-center gap-2.5',
-                  'px-6 py-3 rounded-xl',
-                  'bg-accent text-accent-foreground',
-                  'text-sm font-medium',
-                  'shadow-[0_4px_20px_rgba(0,0,0,0.15)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.40)]',
-                  'hover:opacity-90 hover:shadow-[0_6px_28px_rgba(0,0,0,0.20)] dark:hover:shadow-[0_6px_28px_rgba(0,0,0,0.50)]',
-                  'transition-[opacity,box-shadow] duration-200',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                )}
-              >
-                Iniciar um Projeto
-                <ArrowRight size={15} strokeWidth={2} />
-              </motion.a>
+              <MagneticButton radius={90} strength={0.35}>
+                <motion.a
+                  href={whatsappSocial?.url ?? '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileTap={{ scale: 0.97 }}
+                  className={cn(
+                    'inline-flex items-center gap-2.5',
+                    'px-6 py-3 clip-corner',
+                    'bg-accent text-accent-foreground',
+                    'text-sm font-medium',
+                    'shadow-[0_4px_20px_rgba(0,0,0,0.15)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.40)]',
+                    'hover:opacity-90 hover:shadow-[0_6px_28px_rgba(0,0,0,0.20)] dark:hover:shadow-[0_6px_28px_rgba(0,0,0,0.50)]',
+                    'transition-[opacity,box-shadow] duration-200',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  )}
+                >
+                  Iniciar um Projeto
+                  <ArrowRight size={15} strokeWidth={2} />
+                </motion.a>
+              </MagneticButton>
 
-              {/* CTA secundário: abre composição no Gmail Web em nova aba */}
               <motion.a
                 href={`https://mail.google.com/mail/?view=cm&fs=1&to=${email}`}
                 target="_blank"
@@ -198,45 +214,39 @@ export function HeroSection() {
                 {email}
               </motion.a>
             </motion.div>
-
-
           </motion.div>
 
           {/* ════════════════════════════════════════
               Lado Direito — Foto profissional
           ════════════════════════════════════════ */}
           <motion.div
+            ref={photoRef}
             variants={fadeIn}
             initial="hidden"
             animate="visible"
             className="relative self-center order-first lg:order-last"
           >
-            {/* Borda decorativa deslocada (offset frame) */}
             <div
               aria-hidden
               className={cn(
-                'absolute inset-0 rounded-3xl -z-10',
+                'absolute inset-0 clip-corner -z-10',
                 'border border-accent/30',
                 'translate-x-3.5 translate-y-3.5',
                 'transition-[border-color] duration-300'
               )}
             />
 
-            {/* Container da foto */}
             <div
               className={cn(
-                'relative overflow-hidden',
-                'rounded-3xl',
+                'relative overflow-hidden clip-corner',
                 'h-[72vw] max-h-80 lg:h-[520px] lg:max-h-none',
                 'bg-muted border border-border',
                 'photo-shadow',
                 'transition-shadow duration-300'
               )}
             >
-              {/* Fallback exibido se a foto profissional falhar ao carregar */}
               <div className="absolute inset-0 bg-gradient-to-br from-accent-subtle via-muted to-background" />
 
-              {/* Foto real — oculta o placeholder quando o src carrega */}
               <img
                 src={imgUrl(profile.avatar)}
                 alt={`Foto profissional de ${profile.fullName}`}
@@ -245,17 +255,39 @@ export function HeroSection() {
                 onError={e => (e.currentTarget.style.display = 'none')}
               />
 
-              {/* Gradiente na base da foto (para sobrepor texto, se houver) */}
               <div
                 aria-hidden
                 className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-background/60 to-transparent pointer-events-none"
               />
+
+              {/* Legenda estilo still de filme */}
+              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between pointer-events-none">
+                <span className="text-[10px] font-mono uppercase tracking-[0.08em] text-white/80">
+                  b.inside — {profile.location}
+                </span>
+                <span className="text-[10px] font-mono text-white/60">
+                  {new Date().getFullYear()}
+                </span>
+              </div>
             </div>
-
-
           </motion.div>
 
         </div>
+
+        {/* Indicador de scroll */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1, duration: 0.6 }}
+          className="hidden lg:flex justify-center mt-16"
+        >
+          <motion.span
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="w-px h-10 bg-gradient-to-b from-transparent via-border to-transparent"
+          />
+        </motion.div>
       </div>
     </section>
   )
