@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { MapPin, ArrowDownRight } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
 import { RevealLine } from '@/components/ui/reveal-text'
 import { VideoShowreel } from '@/components/VideoShowreel'
+import { ensureGsapPlugins, gsap, ScrollTrigger } from '@/lib/gsap'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -17,7 +20,57 @@ const fadeUp = {
   visible: { opacity: 1, y: 0,  transition: { type: 'spring' as const, stiffness: 55, damping: 22 } },
 }
 
+const BIO_PARAGRAPHS = [
+  'Tenho 20 anos e sou fundadora da B.Inside, uma agência especializada em marketing de conteúdo, gestão de redes sociais e cobertura de eventos.',
+  'Acredito que uma marca forte vai muito além de posts bonitos: ela precisa transmitir propósito, criar conexão e gerar resultados. Foi com essa visão que construí a B.Inside, ajudando empresas e profissionais a fortalecerem sua presença digital por meio de estratégias criativas e conteúdo autêntico.',
+  'Além do marketing, sou apaixonada por contar histórias. Seja através das redes sociais ou registrando momentos únicos em casamentos, festas de 15 anos e eventos, meu objetivo é transformar cada detalhe em uma experiência memorável.',
+  'Hoje, dedico meu trabalho a unir criatividade, estratégia e proximidade, oferecendo um atendimento personalizado para que cada cliente tenha uma comunicação que realmente represente sua essência.',
+]
+
 export function AboutSection() {
+  const photoColRef = useRef<HTMLDivElement>(null)
+  const textColRef  = useRef<HTMLDivElement>(null)
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const photoCol = photoColRef.current
+    const textCol  = textColRef.current
+    if (!photoCol || !textCol) return
+
+    ensureGsapPlugins()
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 1024px)', () => {
+      const pinTrigger = ScrollTrigger.create({
+        trigger: textCol,
+        start: 'top top+=96',
+        end: 'bottom bottom',
+        pin: photoCol,
+        pinSpacing: false,
+      })
+
+      const paragraphs = textCol.querySelectorAll<HTMLElement>('[data-about-p]')
+      const tweens = Array.from(paragraphs).map(p =>
+        gsap.fromTo(
+          p,
+          { opacity: 0.25 },
+          {
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: p, start: 'top 75%', end: 'top 40%', scrub: true },
+          },
+        ),
+      )
+
+      return () => {
+        pinTrigger.kill()
+        tweens.forEach(t => t.kill())
+      }
+    })
+
+    return () => { mm.revert() }
+  }, [reducedMotion])
+
   return (
     <section id="sobre" className="relative bg-background overflow-hidden">
 
@@ -26,17 +79,16 @@ export function AboutSection() {
       </div>
 
       <div className="portfolio-container py-16 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 xl:gap-24 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 xl:gap-24 items-start">
 
-          {/* ── Coluna da foto — mobile: topo · desktop: esquerda ── */}
           <motion.div
+            ref={photoColRef}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.8, ease: EASE }}
             className="relative"
           >
-            {/* Foto — proporção retrato, responsiva */}
             <div className={cn(
               'relative overflow-hidden rounded-2xl lg:rounded-3xl',
               'aspect-[3/4]',
@@ -51,7 +103,6 @@ export function AboutSection() {
               />
               <div className="absolute bottom-0 inset-x-0 h-2/5 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
 
-              {/* Badge de localização */}
               <div className={cn(
                 'absolute bottom-5 left-5',
                 'inline-flex items-center gap-1.5',
@@ -64,7 +115,6 @@ export function AboutSection() {
               </div>
             </div>
 
-            {/* Ornamentos decorativos — desktop apenas */}
             <div
               aria-hidden
               className="absolute -bottom-8 -right-8 w-40 h-40 rounded-full border border-accent/10 pointer-events-none hidden lg:block"
@@ -75,8 +125,8 @@ export function AboutSection() {
             />
           </motion.div>
 
-          {/* ── Coluna de texto ── */}
           <motion.div
+            ref={textColRef}
             variants={stagger}
             initial="hidden"
             whileInView="visible"
@@ -86,10 +136,9 @@ export function AboutSection() {
               variants={fadeUp}
               className="block text-[11px] uppercase tracking-label font-medium text-muted-foreground"
             >
-              — Kailany Ribeiro
+              02 — Kailany Ribeiro
             </motion.span>
 
-            {/* h2 com reveal por linha — independente do stagger do pai */}
             <h2 className={cn(
               'font-serif font-light tracking-editorial leading-[1.05]',
               'text-display-md',
@@ -112,42 +161,18 @@ export function AboutSection() {
             </motion.div>
 
             <div className="space-y-5">
-              <motion.p
-                variants={fadeUp}
-                className="text-[0.95rem] text-muted-foreground leading-[1.78]"
-              >
-                Tenho 20 anos e sou fundadora da B.Inside, uma agência especializada
-                em marketing de conteúdo, gestão de redes sociais e cobertura de eventos.
-              </motion.p>
-              <motion.p
-                variants={fadeUp}
-                className="text-[0.95rem] text-muted-foreground leading-[1.78]"
-              >
-                Acredito que uma marca forte vai muito além de posts bonitos: ela precisa
-                transmitir propósito, criar conexão e gerar resultados. Foi com essa visão
-                que construí a B.Inside, ajudando empresas e profissionais a fortalecerem
-                sua presença digital por meio de estratégias criativas e conteúdo autêntico.
-              </motion.p>
-              <motion.p
-                variants={fadeUp}
-                className="text-[0.95rem] text-muted-foreground leading-[1.78]"
-              >
-                Além do marketing, sou apaixonada por contar histórias. Seja através das
-                redes sociais ou registrando momentos únicos em casamentos, festas de 15
-                anos e eventos, meu objetivo é transformar cada detalhe em uma experiência
-                memorável.
-              </motion.p>
-              <motion.p
-                variants={fadeUp}
-                className="text-[0.95rem] text-muted-foreground leading-[1.78]"
-              >
-                Hoje, dedico meu trabalho a unir criatividade, estratégia e proximidade,
-                oferecendo um atendimento personalizado para que cada cliente tenha uma
-                comunicação que realmente represente sua essência.
-              </motion.p>
+              {BIO_PARAGRAPHS.map((paragraph, i) => (
+                <motion.p
+                  key={i}
+                  data-about-p
+                  variants={fadeUp}
+                  className="text-[0.95rem] text-muted-foreground leading-[1.78]"
+                >
+                  {paragraph}
+                </motion.p>
+              ))}
             </div>
 
-            {/* CTAs — contato + showreel (se URL configurada) */}
             <motion.div variants={fadeUp} className="mt-9 flex items-center gap-5 flex-wrap">
               <a
                 href="#contato"
@@ -163,7 +188,6 @@ export function AboutSection() {
                 />
               </a>
 
-              {/* Botão do showreel — só aparece quando SHOWREEL_URL estiver configurada */}
               <VideoShowreel />
             </motion.div>
 
