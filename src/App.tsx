@@ -2,6 +2,7 @@ import './App.css'
 import { ThemeProvider }        from '@/components/ThemeProvider'
 import { Header }               from '@/components/Header'
 import { HeroSection }          from '@/components/HeroSection'
+import { StatsStrip }           from '@/components/StatsStrip'
 import { AboutSection }         from '@/components/AboutSection'
 import { PhotoGallery }         from '@/components/ui/gallery'
 import { ServicesSection }      from '@/components/ServicesSection'
@@ -15,6 +16,7 @@ export default function App() {
       <div className="bg-background text-foreground">
         <Header />
         <HeroSection />
+        <StatsStrip />
         <AboutSection />
         <PhotoGallery />
         <ServicesSection />
