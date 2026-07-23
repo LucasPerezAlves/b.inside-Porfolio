@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, Mail, ArrowUpRight, ExternalLink, Send, Check } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
+import { SplitReveal } from '@/components/ui/SplitReveal'
 
 // ── Animações ─────────────────────────────────────────────────────────────────
 
@@ -79,11 +80,11 @@ export function ContactSection() {
           {/* Label da seção */}
           <motion.div variants={fadeUp}>
             <span className="text-[11px] uppercase tracking-label font-medium text-muted-foreground">
-              04 — Contato
+              06 — Contato
             </span>
           </motion.div>
 
-          {/* ── Título provocativo ── */}
+          {/* ── Título provocativo — reveal por caractere ── */}
           <motion.h2
             variants={fadeUp}
             className={cn(
@@ -92,11 +93,13 @@ export function ContactSection() {
               'text-foreground mt-6 mb-0'
             )}
           >
-            Pronta para elevar
+            <SplitReveal text="Pronta para elevar" />
             <br />
-            o posicionamento
+            <SplitReveal text="o posicionamento" delay={0.15} />
             <br />
-            <span className="italic text-accent">da sua marca?</span>
+            <span className="italic text-accent">
+              <SplitReveal text="da sua marca?" delay={0.3} />
+            </span>
           </motion.h2>
 
           {/* Subtítulo */}
