@@ -53,6 +53,16 @@ if (!window.IntersectionObserver) {
   window.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
 }
 
+class MockResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+if (!window.ResizeObserver) {
+  window.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
+}
+
 afterEach(() => {
   cleanup()
 })
