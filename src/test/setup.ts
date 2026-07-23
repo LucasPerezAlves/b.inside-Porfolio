@@ -16,6 +16,31 @@ if (!window.matchMedia) {
   })) as unknown as typeof window.matchMedia
 }
 
+if (!window.localStorage) {
+  const store: Record<string, string> = {}
+  window.localStorage = {
+    getItem: (key: string) => store[key] ?? null,
+    setItem: (key: string, value: string) => {
+      store[key] = value
+    },
+    removeItem: (key: string) => {
+      delete store[key]
+    },
+    clear: () => {
+      for (const key in store) {
+        delete store[key]
+      }
+    },
+    key: (index: number) => {
+      const keys = Object.keys(store)
+      return keys[index] ?? null
+    },
+    get length() {
+      return Object.keys(store).length
+    },
+  } as unknown as Storage
+}
+
 class MockIntersectionObserver {
   observe() {}
   unobserve() {}
