@@ -1,5 +1,6 @@
 import './App.css'
 import { ThemeProvider }        from '@/components/ThemeProvider'
+import { CustomCursor }         from '@/components/CustomCursor'
 import { Header }               from '@/components/Header'
 import { HeroSection }          from '@/components/HeroSection'
 import { StatsStrip }           from '@/components/StatsStrip'
@@ -14,6 +15,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <div className="bg-background text-foreground">
+        <CustomCursor />
         <Header />
         <HeroSection />
         <StatsStrip />
