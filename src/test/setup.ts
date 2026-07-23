@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+import { afterEach } from 'vitest'
+import { cleanup } from '@testing-library/react'
 
 window.requestAnimationFrame = () => 0
 window.cancelAnimationFrame = () => {}
@@ -50,3 +52,7 @@ class MockIntersectionObserver {
 if (!window.IntersectionObserver) {
   window.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
 }
+
+afterEach(() => {
+  cleanup()
+})
