@@ -1,6 +1,7 @@
 import './App.css'
 import { ThemeProvider }        from '@/components/ThemeProvider'
 import { CustomCursor }         from '@/components/CustomCursor'
+import { OnekoCat }             from '@/components/OnekoCat'
 import { Header }               from '@/components/Header'
 import { HeroSection }          from '@/components/HeroSection'
 import { StatsStrip }           from '@/components/StatsStrip'
@@ -16,6 +17,7 @@ export default function App() {
     <ThemeProvider>
       <div className="bg-background text-foreground">
         <CustomCursor />
+        <OnekoCat />
         <Header />
         <HeroSection />
         <StatsStrip />

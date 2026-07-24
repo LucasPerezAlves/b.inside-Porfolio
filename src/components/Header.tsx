@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, MessageCircle } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
@@ -34,17 +34,39 @@ function scrollToId(id: string) {
 
 export function Header() {
   const [scrolled,    setScrolled]    = useState(false)
+  const [hidden,      setHidden]      = useState(false)
   const [mobileOpen,  setMobileOpen]  = useState(false)
   const [activeId,    setActiveId]    = useState<string | null>(null)
+  const lastScrollY = useRef(0)
 
   const whatsappUrl = profile.socials.find(s => s.platform === 'whatsapp')?.url ?? '#'
 
-  // ── Fundo do header ao fazer scroll ──────────────────────────────────────
+  // ── Fundo + esconder/revelar o header conforme direção do scroll ─────────
+  // Some ao rolar para baixo (após passar da própria altura), volta ao rolar
+  // para cima ou perto do topo. Fica sempre visível com o menu mobile aberto.
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 20)
+    const fn = () => {
+      const currentY = window.scrollY
+      setScrolled(currentY > 20)
+
+      if (mobileOpen) {
+        lastScrollY.current = currentY
+        return
+      }
+
+      const delta = currentY - lastScrollY.current
+      if (currentY < HEADER_OFFSET) {
+        setHidden(false)
+      } else if (delta > 4) {
+        setHidden(true)
+      } else if (delta < -4) {
+        setHidden(false)
+      }
+      lastScrollY.current = currentY
+    }
     window.addEventListener('scroll', fn, { passive: true })
     return () => window.removeEventListener('scroll', fn)
-  }, [])
+  }, [mobileOpen])
 
   // ── Fecha menu mobile ao redimensionar ───────────────────────────────────
   useEffect(() => {
@@ -99,8 +121,8 @@ export function Header() {
   return (
     <motion.header
       initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      animate={{ opacity: 1, y: hidden ? '-100%' : 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         'fixed top-0 inset-x-0 z-50',
         'transition-all duration-300',
