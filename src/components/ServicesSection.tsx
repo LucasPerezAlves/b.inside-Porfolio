@@ -5,6 +5,7 @@ import { services, profile, type Service } from '@/data/portfolioData'
 import { cn } from '@/lib/utils'
 import { ensureGsapPlugins, gsap } from '@/lib/gsap'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { ScrubReveal } from '@/components/ui/ScrubReveal'
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -223,9 +224,9 @@ export function ServicesSection() {
               'font-serif font-light text-foreground mt-2',
               'text-display-md tracking-editorial'
             )}>
-              O que posso fazer
+              <ScrubReveal text="O que posso fazer" />
               <br className="hidden lg:block" />
-              {' '}pela sua marca
+              {' '}<ScrubReveal text="pela sua marca" />
             </h2>
           </div>
 

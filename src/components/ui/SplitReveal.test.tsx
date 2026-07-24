@@ -22,9 +22,12 @@ describe('SplitReveal', () => {
     expect(container.querySelector('[aria-label="b.inside"]')).toBeInTheDocument()
   })
 
-  it('renders a non-breaking space for literal spaces', () => {
+  it('renders spaces outside the animated inline-block spans', () => {
     const { container } = render(<SplitReveal text="a b" />)
-    const chars = container.querySelectorAll('[data-char]')
-    expect(chars[1].textContent).toBe(' ')
+    const wrapper = container.querySelector('[aria-label="a b"]')
+    const spaceSpan = wrapper?.children[1]
+    expect(spaceSpan?.textContent).toBe(' ')
+    expect(spaceSpan?.hasAttribute('data-char')).toBe(false)
+    expect(container.querySelectorAll('[data-char]')).toHaveLength(2)
   })
 })

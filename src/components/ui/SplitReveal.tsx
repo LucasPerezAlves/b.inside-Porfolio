@@ -35,16 +35,22 @@ export function SplitReveal({ text, delay = 0, className }: SplitRevealProps) {
 
   return (
     <span ref={containerRef} className={className} aria-label={text}>
-      {text.split('').map((char, i) => (
-        <span
-          key={i}
-          data-char
-          aria-hidden
-          style={{ display: 'inline-block', opacity: reducedMotion ? 1 : 0 }}
-        >
-          {char === ' ' ? ' ' : char}
-        </span>
-      ))}
+      {text.split('').map((char, i) =>
+        char === ' ' ? (
+          // Espaço fica de fora do inline-block animado — dentro de um
+          // inline-block, um espaço sozinho colapsa para largura zero.
+          <span key={i} aria-hidden>{' '}</span>
+        ) : (
+          <span
+            key={i}
+            data-char
+            aria-hidden
+            style={{ display: 'inline-block', opacity: reducedMotion ? 1 : 0 }}
+          >
+            {char}
+          </span>
+        ),
+      )}
     </span>
   )
 }

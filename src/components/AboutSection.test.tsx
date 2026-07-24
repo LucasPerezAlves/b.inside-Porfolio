@@ -4,7 +4,11 @@ import { AboutSection } from './AboutSection'
 
 vi.mock('@/lib/gsap', () => ({
   ensureGsapPlugins: vi.fn(),
-  gsap: { context: () => ({ revert: () => {} }) },
+  gsap: {
+    context: () => ({ revert: () => {} }),
+    set: vi.fn(),
+    fromTo: vi.fn(() => ({ kill: vi.fn() })),
+  },
   ScrollTrigger: { matchMedia: vi.fn(() => ({ add: vi.fn(), revert: vi.fn() })) },
 }))
 

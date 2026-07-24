@@ -5,6 +5,7 @@ import { MessageCircle, Mail, ArrowUpRight, ExternalLink, Send, Check } from 'lu
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
 import { SplitReveal } from '@/components/ui/SplitReveal'
+import { ConfettiBurst } from '@/components/ui/ConfettiBurst'
 
 // ── Animações ─────────────────────────────────────────────────────────────────
 
@@ -237,8 +238,9 @@ export function ContactSection() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-center gap-3 py-12 text-center"
+                  className="relative flex flex-col items-center gap-3 py-12 text-center"
                 >
+                  <ConfettiBurst />
                   <span className="w-10 h-10 rounded-full bg-emerald-950/60 border border-emerald-500/25 flex items-center justify-center">
                     <Check size={18} strokeWidth={2} className="text-emerald-400" />
                   </span>

@@ -3,7 +3,8 @@ import { motion } from 'framer-motion'
 import { MapPin, ArrowDownRight } from 'lucide-react'
 import { profile } from '@/data/portfolioData'
 import { cn, imgUrl } from '@/lib/utils'
-import { RevealLine } from '@/components/ui/reveal-text'
+import { ScrubReveal } from '@/components/ui/ScrubReveal'
+import { ScrollImageReveal } from '@/components/ui/ScrollImageReveal'
 import { VideoShowreel } from '@/components/VideoShowreel'
 import { ensureGsapPlugins, gsap, ScrollTrigger } from '@/lib/gsap'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
@@ -95,11 +96,11 @@ export function AboutSection() {
               'w-full max-w-sm mx-auto lg:max-w-none',
               'bg-muted photo-shadow',
             )}>
-              <img
+              <ScrollImageReveal
                 src={imgUrl('/images/testimonials/imagem kaii.jpg')}
                 alt="Kailany Ribeiro — fundadora da b.inside"
-                loading="lazy"
-                className="w-full h-full object-cover object-center"
+                className="absolute inset-0"
+                imgClassName="w-full h-full object-cover object-center"
               />
               <div className="absolute bottom-0 inset-x-0 h-2/5 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
 
@@ -144,10 +145,12 @@ export function AboutSection() {
               'text-display-md',
               'text-foreground mt-3 mb-0',
             )}>
-              <RevealLine delay={0.08}>Por trás</RevealLine>
-              <RevealLine delay={0.18}>
-                do <em className="italic text-accent">olhar</em>
-              </RevealLine>
+              <ScrubReveal text="Por trás" />
+              <br />
+              <ScrubReveal text="do" />{' '}
+              <em className="italic text-accent">
+                <ScrubReveal text="olhar" />
+              </em>
             </h2>
 
             <motion.div variants={fadeUp} className="mt-5 mb-8">

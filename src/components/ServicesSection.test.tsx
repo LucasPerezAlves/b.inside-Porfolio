@@ -4,7 +4,11 @@ import { ServicesSection } from './ServicesSection'
 
 vi.mock('@/lib/gsap', () => ({
   ensureGsapPlugins: vi.fn(),
-  gsap: { context: () => ({ revert: () => {} }) },
+  gsap: {
+    context: () => ({ revert: () => {} }),
+    set: vi.fn(),
+    fromTo: vi.fn(() => ({ kill: vi.fn() })),
+  },
 }))
 
 vi.mock('@/hooks/useReducedMotion', () => ({

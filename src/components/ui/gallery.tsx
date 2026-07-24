@@ -1,8 +1,14 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useRef, lazy, Suspense, type MouseEvent } from 'react'
+import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { Play, ArrowUpRight } from 'lucide-react'
 import { cn, imgUrl } from '@/lib/utils'
 import { PREVIEW_MEDIA, ALL_MEDIA, type GalleryMedia } from './gallery-data'
+import { ScrubReveal } from './ScrubReveal'
+import { usePointerFine } from '@/hooks/usePointerFine'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { computeTilt } from '@/lib/tilt'
+
+const MAX_TILT_DEG = 10
 
 // Carregamento lazy — o bundle do FullGallery só é baixado quando o usuário clica
 const FullGallery = lazy(() =>
@@ -53,6 +59,31 @@ function ScatterCard({ item, index, isMobile }: {
 }) {
   const pos      = (isMobile ? MOBILE_POS : DESKTOP_POS)[index] ?? DESKTOP_POS[0]
   const videoRef = useRef<HTMLVideoElement>(null)
+  const isPointerFine = usePointerFine()
+  const reducedMotion  = useReducedMotion()
+  const tiltEnabled = isPointerFine && !reducedMotion
+
+  const rotateX = useMotionValue(0)
+  const rotateY = useMotionValue(0)
+  const springRotateX = useSpring(rotateX, { stiffness: 300, damping: 30 })
+  const springRotateY = useSpring(rotateY, { stiffness: 300, damping: 30 })
+
+  const handleTiltMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!tiltEnabled) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const tilt = computeTilt(
+      { x: e.clientX - rect.left, y: e.clientY - rect.top },
+      { width: rect.width, height: rect.height },
+      MAX_TILT_DEG,
+    )
+    rotateX.set(tilt.rotateX)
+    rotateY.set(tilt.rotateY)
+  }
+
+  const resetTilt = () => {
+    rotateX.set(0)
+    rotateY.set(0)
+  }
 
   // Inicia loading/play do vídeo somente quando o card entra no viewport.
   // preload="none" garante que nenhum byte é baixado antes disso.
@@ -88,10 +119,13 @@ function ScatterCard({ item, index, isMobile }: {
       transition={{ delay: index * 0.09, duration: 0.7, ease: EASE }}
       whileHover={{ scale: 1.04, zIndex: 40, transition: { duration: 0.2 } }}
       whileDrag={{ scale: 1.06, zIndex: 50, cursor: 'grabbing' }}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={resetTilt}
       style={{
         position: 'absolute', top: '50%', left: '50%',
         marginLeft: -100, marginTop: -140,
         touchAction: 'none', cursor: 'grab', willChange: 'transform',
+        rotateX: springRotateX, rotateY: springRotateY, transformPerspective: 800,
       }}
       className={cn(
         'w-[200px] h-[280px] overflow-hidden rounded-3xl select-none',
@@ -164,9 +198,11 @@ export function PhotoGallery() {
             'font-serif font-light text-foreground mt-2',
             'text-display-md tracking-editorial',
           )}>
-            Nossas
+            <ScrubReveal text="Nossas" />
             <br />
-            <em className="italic text-accent">Histórias</em>
+            <em className="italic text-accent">
+              <ScrubReveal text="Histórias" />
+            </em>
           </h2>
         </motion.div>
 

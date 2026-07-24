@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { CircularTestimonials } from '@/components/ui/circular-testimonials'
 import { circularTestimonials } from '@/data/portfolioData'
 import { cn } from '@/lib/utils'
+import { ScrubReveal } from '@/components/ui/ScrubReveal'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -55,9 +56,11 @@ export function TestimonialsSection() {
             'font-serif font-light text-foreground mt-2 relative',
             'text-display-md tracking-editorial'
           )}>
-            O que dizem
+            <ScrubReveal text="O que dizem" />
             <br />
-            <em className="not-italic italic text-accent">sobre o trabalho</em>
+            <em className="not-italic italic text-accent">
+              <ScrubReveal text="sobre o trabalho" />
+            </em>
           </h2>
         </motion.div>
 
